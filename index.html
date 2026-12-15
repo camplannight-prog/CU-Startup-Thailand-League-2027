@@ -40,7 +40,7 @@
         “พื้นที่สรุป Elevator Pitch สั้นๆ 1–2 ประโยค เพื่อย้ำเป้าหมายและคุณค่าหลักของโปรเจกต์ให้ทุกคนในทีมเห็นตรงกันทุกครั้งที่เข้ามาอัปเดตงาน”
       </p>
 
-      <!-- ฟอร์มแก้ไขข้อมูลทีม (ซ่อนไว้ กดปุ่มถึงเปิด) -->
+      <!-- ฟอร์มแก้ไขข้อมูลทีม -->
       <form id="teamForm" class="inline-form hidden">
         <div class="form-grid">
           <input type="text" id="inputTeamName" placeholder="ชื่อทีม (เช่น Team Phoenix)" required />
@@ -60,12 +60,12 @@
       <div class="card slider-card">
         <div class="card-header">
           <h3>📣 ประกาศสำคัญของทีม</h3>
-          <button class="btn btn-sm btn-gold-outline" id="btnToggleAnnounceForm">+ เพิ่มประกาศ</button>
         </div>
 
         <div class="carousel-box" id="carouselBox">
           <div class="slide-content" id="slideContent">
             <span class="slide-tag">URGENT QUEST</span>
+            <h4 class="slide-title">ปิดรับสมัคร & ส่งผลงานรอบคัดเลือก</h4>
             <p class="slide-text">ส่งผลงานผ่าน Submission Form แยกต่างหาก ภายใน 20 ธ.ค. 2026 เวลา 23.00 น.</p>
           </div>
           <div class="carousel-controls">
@@ -74,16 +74,6 @@
             <button class="nav-arrow" id="nextSlide" aria-label="ถัดไป">❯</button>
           </div>
         </div>
-
-        <!-- ฟอร์มเพิ่ม/จัดการประกาศ -->
-        <form id="announceForm" class="inline-form hidden">
-          <input type="text" id="inputAnnounceTag" placeholder="ป้ายกำกับ (เช่น URGENT, MEETING)" value="NOTICE" />
-          <input type="text" id="inputAnnounceText" placeholder="ข้อความประกาศสั้นๆ อ่านง่าย..." required />
-          <div class="form-actions">
-            <button type="button" class="btn btn-sm btn-danger" id="btnDeleteCurrentSlide">ลบสไลด์นี้</button>
-            <button type="submit" class="btn btn-sm btn-gold">เพิ่มสไลด์</button>
-          </div>
-        </form>
       </div>
 
       <!-- Countdown & Timeline -->
@@ -110,7 +100,7 @@
       </div>
     </section>
 
-        <!-- โซนการ์ดประกาศ & เตือนเงื่อนไขโครงการ (เขียนเพิ่มเองได้ผ่าน Cards) -->
+    <!-- 3. โซนการ์ดประกาศ & เตือนเงื่อนไขโครงการ (เขียนเพิ่มเองได้ผ่าน Cards) -->
     <section class="card">
       <div class="card-header">
         <h3>📌 การ์ดประกาศ & เตือนเงื่อนไขสำคัญ</h3>
@@ -141,7 +131,7 @@
       </div>
     </section>
 
-    <!-- 3. Real-time Task Board -->
+    <!-- 4. Real-time Task Board -->
     <section class="card">
       <div class="card-header">
         <h3>⚔️ กระดานอัปเดตงานทีม (Real-time Sync)</h3>
@@ -171,7 +161,7 @@
       </div>
     </section>
 
-    <!-- 4. Quick Link & Doc Hub -->
+    <!-- 5. Quick Link & Doc Hub -->
     <section class="card">
       <div class="card-header">
         <h3>🏰 Quick Link & Doc Hub</h3>
