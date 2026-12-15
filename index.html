@@ -3,186 +3,291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CU STL 2027 — Team Ops Hub</title>
+  <title>CU-STL OPS 2027 | ระบบปฏิบัติการทีมแข่ง Startup</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- พื้นหลังดวงดาวธีมโปสเตอร์ -->
-  <div class="star-bg"></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="crest">🛡️</span>
-      <div>
-        <span class="badge-event">CU STARTUP THAILAND LEAGUE 2027</span>
-        <h1>TEAM OPERATIONS HUB</h1>
+  <!-- Top Header แบบ RAKKAEW OPS -->
+  <header class="ops-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="logo-box">CU</div>
+        <div>
+          <div class="title-row">
+            <h1>CU-STL OPS 2027</h1>
+            <span class="sync-pill" id="syncStatus">● กำลังเชื่อมต่อ...</span>
+          </div>
+          <p class="subtitle">CU Startup Thailand League 2027 • ตัวแทนจุฬาลงกรณ์มหาวิทยาลัย</p>
+        </div>
       </div>
-    </div>
-    <div class="sync-status" id="syncStatus">
-      <span class="dot"></span> กำลังเชื่อมต่อ Firebase...
+      <div class="header-right">
+        <button class="btn-header-outline" id="btnEditTeam">✏️ ข้อมูลทีม & Pitch</button>
+        <button class="btn-header-solid" id="btnQuickAddNotice">+ เขียนประกาศ</button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- 1. Hero Section: โชว์ชื่อทีมและนำเสนอโปรเจกต์สั้นๆ -->
-    <section class="card hero-card">
-      <div class="hero-header">
+  <main class="main-wrap">
+    <!-- กล่องแก้ไขชื่อทีม & Elevator Pitch (ซ่อนไว้ กดปุ่มบนขวาเพื่อเปิด) -->
+    <section class="white-card team-banner">
+      <div class="team-banner-top">
         <div>
-          <span class="tag-pill" id="displayTeamName">ชื่อทีม: THE VANGUARD CU</span>
-          <h2 id="displayProjectName">ชื่อโปรเจกต์: คลิก "แก้ไขข้อมูลทีม" เพื่อตั้งชื่อโปรเจกต์ของคุณ</h2>
+          <span class="team-badge" id="displayTeamName">ทีม: ยังไม่ได้ตั้งชื่อทีม</span>
+          <h2 id="displayProjectName">ชื่อโปรเจกต์ / Startup ของทีม</h2>
         </div>
-        <button class="btn btn-gold-outline" id="btnEditTeam">✏️ แก้ไขข้อมูลทีม</button>
       </div>
-      <p class="pitch-text" id="displayPitch">
-        “พื้นที่สรุป Elevator Pitch สั้นๆ 1–2 ประโยค เพื่อย้ำเป้าหมายและคุณค่าหลักของโปรเจกต์ให้ทุกคนในทีมเห็นตรงกันทุกครั้งที่เข้ามาอัปเดตงาน”
+      <p class="team-pitch" id="displayPitch">
+        “คลิกปุ่ม 'ข้อมูลทีม & Pitch' มุมขวาบน เพื่อใส่ชื่อทีม ชื่อโปรเจกต์ และคำโปรยสั้นๆ ให้ทุกคนในทีมเห็นตรงกัน”
       </p>
 
-      <!-- ฟอร์มแก้ไขข้อมูลทีม -->
-      <form id="teamForm" class="inline-form hidden">
-        <div class="form-grid">
+      <form id="teamForm" class="edit-drawer hidden">
+        <div class="grid-2">
           <input type="text" id="inputTeamName" placeholder="ชื่อทีม (เช่น Team Phoenix)" required />
           <input type="text" id="inputProjectName" placeholder="ชื่อโปรเจกต์ / Startup" required />
         </div>
-        <textarea id="inputPitch" rows="2" placeholder="คำโปรยนำเสนอโปรเจกต์สั้นๆ (Elevator Pitch)..." required></textarea>
-        <div class="form-actions">
-          <button type="button" class="btn btn-ghost" id="btnCancelTeam">ยกเลิก</button>
-          <button type="submit" class="btn btn-gold">💾 บันทึกข้อมูลทีม</button>
+        <textarea id="inputPitch" rows="2" placeholder="สรุป Elevator Pitch สั้นๆ 1–2 ประโยค..." required></textarea>
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-light" id="btnCancelTeam">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูลทีม</button>
         </div>
       </form>
     </section>
 
-    <!-- 2. Grid บน: ป้ายประกาศสไลด์ใหญ่ (เลื่อนทุก 2 วิ) + Countdown -->
-    <section class="grid-two">
-      <!-- ป้ายประกาศสไลด์ขนาดใหญ่ -->
-      <div class="card slider-card">
-        <div class="card-header">
-          <h3>📣 ประกาศสำคัญของทีม</h3>
+    <!-- ป้ายประกาศสไลด์ใหญ่ (เลื่อนอัตโนมัติทุก 2 วินาที ไม่วิ่งจนเวียนหัว) -->
+    <section class="white-card big-slider-card" id="carouselBox">
+      <div class="slider-left">
+        <span class="slider-pill" id="slideTag">DEADLINE</span>
+        <div id="slideBody" class="slide-fade">
+          <h3 id="slideTitle">ปิดรับสมัคร & ส่งผลงานรอบคัดเลือก</h3>
+          <p id="slideText">กรอกฟอร์มสมัคร และส่งผลงานแยกผ่าน Submission Form ภายใน 20 ธ.ค. 2026 เวลา 23.00 น.</p>
         </div>
+      </div>
+      <div class="slider-controls">
+        <button class="circle-nav" id="prevSlide" title="ก่อนหน้า">❮</button>
+        <div class="slider-dots" id="slideDots"></div>
+        <button class="circle-nav" id="nextSlide" title="ถัดไป">❯</button>
+      </div>
+    </section>
 
-        <div class="carousel-box" id="carouselBox">
-          <div class="slide-content" id="slideContent">
-            <span class="slide-tag">URGENT QUEST</span>
-            <h4 class="slide-title">ปิดรับสมัคร & ส่งผลงานรอบคัดเลือก</h4>
-            <p class="slide-text">ส่งผลงานผ่าน Submission Form แยกต่างหาก ภายใน 20 ธ.ค. 2026 เวลา 23.00 น.</p>
+    <!-- แถว Hero คู่: Countdown Banner + Next Milestone (สไตล์รากแก้ว) -->
+    <section class="hero-pair">
+      <div class="countdown-banner">
+        <div>
+          <span class="cd-label">⏳ นับถอยหลังสู่เดดไลน์ถัดไป</span>
+          <p class="cd-sub" id="cdTargetSub">ส่งผลงานรอบ Qualifying Round (20 ธ.ค. 69)</p>
+        </div>
+        <div class="cd-number-box">
+          <strong id="cdDaysText">อีก 5 วัน</strong>
+          <small id="cdExactTime">00 ชม. 00 นาที 00 วิ</small>
+        </div>
+      </div>
+
+      <div class="white-card milestone-card">
+        <div class="ms-info">
+          <span class="ms-tag">🚩 เป้าหมายถัดไป (Next Milestone)</span>
+          <h3 id="msTitle">ส่งผลงานผ่าน Submission Form</h3>
+          <p id="msDate">20 ธันวาคม 2569 • 23:00 น.</p>
+        </div>
+        <span class="urgent-pill" id="msBadge">โค้งสุดท้าย!</span>
+      </div>
+    </section>
+
+    <!-- แถว 4 การ์ดสรุปตัวเลข (KPI Cards แบบรากแก้ว) -->
+    <section class="kpi-grid">
+      <div class="white-card kpi-box">
+        <div class="kpi-top">
+          <span>ความคืบหน้าภาพรวม</span>
+          <span class="kpi-icon purple">📈</span>
+        </div>
+        <div class="kpi-val" id="kpiPercent">0%</div>
+        <div class="progress-track"><div class="progress-fill" id="kpiBar" style="width: 0%"></div></div>
+      </div>
+
+      <div class="white-card kpi-box">
+        <div class="kpi-top">
+          <span>งานทั้งหมดในระบบ</span>
+          <span class="kpi-icon pink">📋</span>
+        </div>
+        <div class="kpi-val" id="kpiTotalTasks">0</div>
+        <small class="kpi-foot" id="kpiDoneSub">เสร็จสมบูรณ์ 0 รายการ</small>
+      </div>
+
+      <div class="white-card kpi-box">
+        <div class="kpi-top">
+          <span>กำลังดำเนินการ</span>
+          <span class="kpi-icon amber">⚡</span>
+        </div>
+        <div class="kpi-val" id="kpiPendingTasks">0</div>
+        <small class="kpi-foot">งานที่ต้องติดตามต่อ</small>
+      </div>
+
+      <div class="white-card kpi-box">
+        <div class="kpi-top">
+          <span>ประกาศ & เงื่อนไข</span>
+          <span class="kpi-icon blue">📌</span>
+        </div>
+        <div class="kpi-val" id="kpiNoticeCount">3</div>
+        <small class="kpi-foot">กติกา & แจ้งเตือนทีม</small>
+      </div>
+    </section>
+
+    <!-- แถบเมนู Tabs + ปุ่ม Action ด้านขวา (เหมือนรูปที่ 1 และ 2) -->
+    <section class="toolbar-row">
+      <div class="tabs-group">
+        <button class="tab-btn active" data-tab="tab-ops">🗂️ งานทีม & ประกาศเงื่อนไข</button>
+        <button class="tab-btn" data-tab="tab-calendar">📅 ปฏิทิน & Planner</button>
+        <button class="tab-btn" data-tab="tab-links">🔗 ลิงก์ & เอกสาร</button>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-primary" id="btnOpenTaskForm">+ เพิ่มงานย่อย</button>
+        <button class="btn btn-pink" id="btnOpenEventForm">📅 เพิ่มกำหนดการ</button>
+      </div>
+    </section>
+
+    <!-- ฟอร์มซ่อนสำหรับเพิ่มประกาศ / เพิ่มงาน / เพิ่มกำหนดการ -->
+    <form id="announceForm" class="white-card edit-drawer hidden">
+      <h4>📌 เขียนการ์ดประกาศ / เตือนเงื่อนไขใหม่</h4>
+      <div class="grid-2">
+        <select id="inputAnnounceCategory">
+          <option value="DEADLINE">🚨 เดดไลน์ด่วน (DEADLINE)</option>
+          <option value="RULE">⚖️ เงื่อนไข/กติกา (RULE)</option>
+          <option value="MEETING">🗓️ นัดประชุม/อัปเดต (MEETING)</option>
+          <option value="NOTICE">📢 ประกาศทั่วไป (NOTICE)</option>
+        </select>
+        <input type="text" id="inputAnnounceTitle" placeholder="หัวข้อประกาศ (เช่น อย่าลืมส่ง Submission Form)" required />
+      </div>
+      <textarea id="inputAnnounceText" rows="2" placeholder="รายละเอียดประกาศหรือเงื่อนไขที่ต้องการเตือนทีม..." required></textarea>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-light" id="btnCancelAnnounce">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary">💾 บันทึกการ์ดประกาศ</button>
+      </div>
+    </form>
+
+    <form id="taskForm" class="white-card edit-drawer hidden">
+      <h4>⚔️ เพิ่มงานย่อยให้ทีม (ซิงก์พร้อมกัน)</h4>
+      <div class="grid-3">
+        <input type="text" id="inputTaskTitle" placeholder="ชื่องาน (เช่น ทำ Pitch Deck รอบคัดเลือก)" required />
+        <input type="text" id="inputTaskAssignee" placeholder="ผู้รับผิดชอบ (เช่น เป้อ)" required />
+        <select id="inputTaskPhase">
+          <option value="Qualifying (20 ธ.ค.)">Qualifying (20 ธ.ค.)</option>
+          <option value="Workshop 1–3">Workshop 1–3</option>
+          <option value="Semi-final (7 ก.พ.)">Semi-final (7 ก.พ.)</option>
+          <option value="Mentoring Session">Mentoring Session</option>
+          <option value="Final Pitch (28 มี.ค.)">Final Pitch (28 มี.ค.)</option>
+        </select>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-light" id="btnCancelTask">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary">💾 บันทึกงาน</button>
+      </div>
+    </form>
+
+    <form id="eventForm" class="white-card edit-drawer hidden">
+      <h4>📅 เพิ่มกำหนดการลงปฏิทิน & Planner</h4>
+      <div class="grid-3">
+        <input type="date" id="inputEventDate" required />
+        <input type="text" id="inputEventTitle" placeholder="ชื่อกิจกรรม / เดดไลน์" required />
+        <input type="text" id="inputEventNote" placeholder="รายละเอียดเพิ่มเติม (เช่น เวลา / สถานที่)" />
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-light" id="btnCancelEvent">ยกเลิก</button>
+        <button type="submit" class="btn btn-pink">💾 เพิ่มลงปฏิทิน</button>
+      </div>
+    </form>
+
+    <!-- ==========================================
+         TAB 1: งานทีม & การ์ดประกาศเงื่อนไข
+         ========================================== -->
+    <div id="tab-ops" class="tab-panel active">
+      <!-- โซนการ์ดประกาศ & เตือนเงื่อนไข -->
+      <section class="section-block">
+        <div class="section-head">
+          <h3>📌 การ์ดประกาศ & เตือนเงื่อนไขโครงการ</h3>
+          <span class="hint-text">แสดงวนในป้ายด้านบนทุก 2 วินาที</span>
+        </div>
+        <div class="notice-grid" id="announceCardsGrid"></div>
+      </section>
+
+      <!-- โซนกระดานงานทีม -->
+      <section class="section-block">
+        <div class="section-head">
+          <h3>📋 รายการงานทั้งหมดของทีม</h3>
+          <div class="filter-pills">
+            <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+            <button class="filter-btn" data-filter="todo">กำลังทำ</button>
+            <button class="filter-btn" data-filter="done">เสร็จแล้ว</button>
           </div>
-          <div class="carousel-controls">
-            <button class="nav-arrow" id="prevSlide" aria-label="ก่อนหน้า">❮</button>
-            <div class="dots" id="slideDots"></div>
-            <button class="nav-arrow" id="nextSlide" aria-label="ถัดไป">❯</button>
+        </div>
+        <div class="task-stack" id="taskList"></div>
+      </section>
+    </div>
+
+    <!-- ==========================================
+         TAB 2: ปฏิทิน & Planner (สไตล์รากแก้ว)
+         ========================================== -->
+    <div id="tab-calendar" class="tab-panel hidden">
+      <div class="calendar-layout">
+        <!-- ฝั่งซ้าย: ตารางปฏิทินรายเดือน -->
+        <div class="white-card cal-box">
+          <div class="cal-header">
+            <div class="cal-selectors">
+              <select id="calMonthSelect"></select>
+              <select id="calYearSelect"></select>
+            </div>
+            <div class="cal-nav">
+              <button class="cal-arrow" id="calPrevMonth">❮</button>
+              <button class="cal-today-btn" id="calJumpEvent">เดือนรับสมัคร (ธ.ค. 69)</button>
+              <button class="cal-arrow" id="calNextMonth">❯</button>
+            </div>
           </div>
+
+          <div class="cal-weekdays">
+            <span class="sun">อา.</span>
+            <span>จ.</span>
+            <span>อ.</span>
+            <span>พ.</span>
+            <span>พฤ.</span>
+            <span>ศ.</span>
+            <span>ส.</span>
+          </div>
+          <div class="cal-days-grid" id="calDaysGrid"></div>
+        </div>
+
+        <!-- ฝั่งขวา: รายการกำหนดการ (Planner) -->
+        <div class="white-card planner-box">
+          <h3>รายการกำหนดการ (Planner)</h3>
+          <div class="planner-list" id="plannerList"></div>
         </div>
       </div>
+    </div>
 
-      <!-- Countdown & Timeline -->
-      <div class="card countdown-card">
-        <div class="card-header">
-          <h3>⏳ นับถอยหลังสู่เดดไลน์ถัดไป</h3>
-          <span class="phase-badge" id="nextMilestoneName">Submission Deadline</span>
+    <!-- ==========================================
+         TAB 3: ลิงก์ & เอกสาร
+         ========================================== -->
+    <div id="tab-links" class="tab-panel hidden">
+      <div class="white-card">
+        <div class="section-head" style="margin-bottom: 1rem;">
+          <h3>🔗 คลังลิงก์ & เอกสารสำคัญของทีม</h3>
+          <button class="btn btn-primary btn-sm" id="btnToggleLinkForm">+ เพิ่มลิงก์ใหม่</button>
         </div>
 
-        <div class="timer-grid">
-          <div class="time-box"><span id="cdDays">00</span><small>วัน</small></div>
-          <div class="time-box"><span id="cdHours">00</span><small>ชั่วโมง</small></div>
-          <div class="time-box"><span id="cdMinutes">00</span><small>นาที</small></div>
-          <div class="time-box"><span id="cdSeconds">00</span><small>วินาที</small></div>
-        </div>
+        <form id="linkForm" class="edit-drawer hidden" style="margin-bottom: 1rem;">
+          <div class="grid-2">
+            <input type="text" id="inputLinkLabel" placeholder="ชื่อลิงก์ (เช่น Google Drive ทีม, Pitch Deck)" required />
+            <input type="url" id="inputLinkUrl" placeholder="https://..." required />
+          </div>
+          <div class="drawer-actions">
+            <button type="button" class="btn btn-light" id="btnCancelLink">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary">บันทึกลิงก์</button>
+          </div>
+        </form>
 
-        <div class="mini-timeline">
-          <div class="tl-item active"><span>20 ธ.ค. 26</span> ปิดรับสมัคร & ส่งผลงาน (23.00 น.)</div>
-          <div class="tl-item"><span>7 ม.ค. 27</span> ประกาศผลทีมเข้ารอบ</div>
-          <div class="tl-item"><span>16, 23, 30 ม.ค.</span> Workshop 1–3</div>
-          <div class="tl-item"><span>7 ก.พ. 27</span> Semi-final Pitch</div>
-          <div class="tl-item"><span>28 มี.ค. 27</span> Final Pitch</div>
-        </div>
+        <div class="links-grid" id="linkGrid"></div>
       </div>
-    </section>
-
-    <!-- 3. โซนการ์ดประกาศ & เตือนเงื่อนไขโครงการ (เขียนเพิ่มเองได้ผ่าน Cards) -->
-    <section class="card">
-      <div class="card-header">
-        <h3>📌 การ์ดประกาศ & เตือนเงื่อนไขสำคัญ</h3>
-        <button class="btn btn-gold" id="btnToggleAnnounceForm">+ เขียนประกาศใหม่</button>
-      </div>
-
-      <!-- ฟอร์มสร้างการ์ดประกาศเอง -->
-      <form id="announceForm" class="inline-form hidden">
-        <div class="form-grid">
-          <select id="inputAnnounceCategory">
-            <option value="DEADLINE">🚨 เดดไลน์ด่วน (DEADLINE)</option>
-            <option value="RULE">⚖️ เงื่อนไข/กติกา (RULE)</option>
-            <option value="MEETING">🗓️ นัดประชุม/อัปเดต (MEETING)</option>
-            <option value="NOTICE">📢 ประกาศทั่วไป (NOTICE)</option>
-          </select>
-          <input type="text" id="inputAnnounceTitle" placeholder="หัวข้อประกาศ (เช่น อย่าลืมส่ง Submission Form)" required />
-        </div>
-        <textarea id="inputAnnounceText" rows="2" placeholder="รายละเอียดประกาศหรือเงื่อนไขที่ต้องการเตือนทีม..." required></textarea>
-        <div class="form-actions">
-          <button type="button" class="btn btn-ghost" id="btnCancelAnnounce">ยกเลิก</button>
-          <button type="submit" class="btn btn-gold">💾 บันทึกการ์ดประกาศ</button>
-        </div>
-      </form>
-
-      <!-- ตารางแสดงการ์ดประกาศทั้งหมด -->
-      <div class="notice-cards-grid" id="announceCardsGrid">
-        <!-- การ์ดประกาศจาก Firebase และกติกาหลักจะแสดงที่นี่ -->
-      </div>
-    </section>
-
-    <!-- 4. Real-time Task Board -->
-    <section class="card">
-      <div class="card-header">
-        <h3>⚔️ กระดานอัปเดตงานทีม (Real-time Sync)</h3>
-        <button class="btn btn-gold" id="btnToggleTaskForm">+ เพิ่มงานใหม่</button>
-      </div>
-
-      <form id="taskForm" class="inline-form hidden">
-        <div class="form-grid-3">
-          <input type="text" id="inputTaskTitle" placeholder="ชื่องาน (เช่น ทำ Pitch Deck รอบคัดเลือก)" required />
-          <input type="text" id="inputTaskAssignee" placeholder="ผู้รับผิดชอบ (เช่น เป้อ)" required />
-          <select id="inputTaskPhase">
-            <option value="Qualifying (20 ธ.ค.)">Qualifying (20 ธ.ค.)</option>
-            <option value="Workshop 1-3">Workshop 1–3</option>
-            <option value="Semi-final (7 ก.พ.)">Semi-final (7 ก.พ.)</option>
-            <option value="Mentoring">Mentoring Session</option>
-            <option value="Final Pitch (28 มี.ค.)">Final Pitch (28 มี.ค.)</option>
-          </select>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn btn-ghost" id="btnCancelTask">ยกเลิก</button>
-          <button type="submit" class="btn btn-gold">บันทึกงานลงระบบ</button>
-        </div>
-      </form>
-
-      <div class="task-list" id="taskList">
-        <!-- รายการงานจะถูก Render จาก Firebase ที่นี่ -->
-      </div>
-    </section>
-
-    <!-- 5. Quick Link & Doc Hub -->
-    <section class="card">
-      <div class="card-header">
-        <h3>🏰 Quick Link & Doc Hub</h3>
-        <button class="btn btn-sm btn-gold-outline" id="btnToggleLinkForm">+ เพิ่มลิงก์</button>
-      </div>
-
-      <form id="linkForm" class="inline-form hidden">
-        <div class="form-grid">
-          <input type="text" id="inputLinkLabel" placeholder="ชื่อเอกสาร / ลิงก์ (เช่น Qualifying Booklet)" required />
-          <input type="url" id="inputLinkUrl" placeholder="https://..." required />
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn btn-ghost" id="btnCancelLink">ยกเลิก</button>
-          <button type="submit" class="btn btn-gold">เพิ่มลิงก์</button>
-        </div>
-      </form>
-
-      <div class="link-grid" id="linkGrid">
-        <!-- การ์ดลิงก์จะถูก Render ที่นี่ -->
-      </div>
-    </section>
+    </div>
   </main>
 
   <script type="module" src="app.js"></script>
