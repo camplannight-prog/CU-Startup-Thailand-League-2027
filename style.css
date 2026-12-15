@@ -499,3 +499,83 @@ input, textarea, select {
   font-weight: 500;
   font-size: 0.92rem;
 }
+
+/* =========================================
+   ส่วนเพิ่มเติม: การ์ดประกาศ & เตือนเงื่อนไข
+   ========================================= */
+.slide-title {
+  font-size: 1.15rem;
+  color: var(--gold-bright);
+  margin-bottom: 0.35rem;
+}
+
+.notice-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.notice-card {
+  background: rgba(18, 9, 43, 0.8);
+  border: 1px solid rgba(247, 200, 92, 0.25);
+  border-radius: 14px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.notice-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+.notice-card.cat-deadline {
+  border-left: 4px solid #ef4444;
+}
+
+.notice-card.cat-rule {
+  border-left: 4px solid var(--gold);
+}
+
+.notice-card.cat-meeting {
+  border-left: 4px solid #38bdf8;
+}
+
+.notice-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notice-card h4 {
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.notice-card p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.badge-deadline { background: linear-gradient(90deg, #dc2626, #991b1b) !important; }
+.badge-rule { background: linear-gradient(90deg, #d97706, #b45309) !important; }
+.badge-meeting { background: linear-gradient(90deg, #0284c7, #0369a1) !important; }
+
+.pin-label {
+  font-size: 0.75rem;
+  color: var(--gold);
+}
+
+.btn-icon-del {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+.btn-icon-del:hover {
+  opacity: 1;
+}
