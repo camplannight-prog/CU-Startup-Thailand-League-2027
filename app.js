@@ -9,8 +9,53 @@ import {
   onSnapshot,
   query,
   orderBy,
+  limit,
+  arrayUnion,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ==========================================
+// 0. Helper บันทึกประวัติการอัปเดตของทีม (Activity Log)
+// ==========================================
+const activitiesCol = collection(db, "activities");
+
+async function logTeamActivity(type, message) {
+  try {
+    await addDoc(activitiesCol, {
+      type,
+      message,
+      createdAt: serverTimestamp()
+    });
+  } catch (err) {
+    console.error("Log error:", err);
+  }
+}
+
+onSnapshot(query(activitiesCol, orderBy("createdAt", "desc"), limit(25)), (snap) => {
+  const feed = document.getElementById("activityFeed");
+  if (!feed) return;
+  feed.innerHTML = "";
+
+  if (snap.empty) {
+    feed.innerHTML = `<p style="color:#94a3b8;font-size:0.82rem;">ยังไม่มีประวัติการอัปเดต เมื่อทีมเริ่มเพิ่มงานหรืออัปเดตความคืบหน้า รายการจะขึ้นที่นี่อัตโนมัติ</p>`;
+    return;
+  }
+
+  snap.forEach((d) => {
+    const act = d.data();
+    const timeStr = act.createdAt?.toDate
+      ? act.createdAt.toDate().toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      : "เมื่อสักครู่";
+
+    const item = document.createElement("div");
+    item.className = `act-item type-${act.type || "task"}`;
+    item.innerHTML = `
+      <div class="act-time">${timeStr} น.</div>
+      <div class="act-msg">${act.message}</div>
+    `;
+    feed.appendChild(item);
+  });
+});
 
 // ==========================================
 // 1. สถานะเชื่อมต่อ Firebase
@@ -47,17 +92,20 @@ document.getElementById("btnCancelTeam").onclick = () => teamForm.classList.add(
 
 teamForm.onsubmit = async (e) => {
   e.preventDefault();
+  const teamName = document.getElementById("inputTeamName").value.trim();
+  const projectName = document.getElementById("inputProjectName").value.trim();
   await setDoc(teamDocRef, {
-    teamName: document.getElementById("inputTeamName").value.trim(),
-    projectName: document.getElementById("inputProjectName").value.trim(),
+    teamName,
+    projectName,
     pitch: document.getElementById("inputPitch").value.trim(),
     updatedAt: serverTimestamp()
   });
+  await logTeamActivity("task", `✏️ อัปเดตข้อมูลทีม <strong>${teamName}</strong> (${projectName})`);
   teamForm.classList.add("hidden");
 };
 
 // ==========================================
-// 3. ป้ายประกาศสไลด์ใหญ่ (เลื่อนทุก 2 วินาที) & การ์ดเงื่อนไข
+// 3. ป้ายประกาศสไลด์ใหญ่ (2 วินาที) & การ์ดเงื่อนไข
 // ==========================================
 const defaultAnnouncements = [
   {
@@ -168,31 +216,22 @@ document.getElementById("btnCancelAnnounce").onclick = () => announceForm.classL
 
 announceForm.onsubmit = async (e) => {
   e.preventDefault();
+  const title = document.getElementById("inputAnnounceTitle").value.trim();
   await addDoc(announceCol, {
     category: document.getElementById("inputAnnounceCategory").value,
-    title: document.getElementById("inputAnnounceTitle").value.trim(),
+    title,
     text: document.getElementById("inputAnnounceText").value.trim(),
     createdAt: serverTimestamp()
   });
+  await logTeamActivity("task", `📌 เพิ่มประกาศใหม่: <strong>${title}</strong>`);
   announceForm.reset();
   announceForm.classList.add("hidden");
   slideIdx = 0;
 };
 
 // ==========================================
-// 4. Countdown & Next Milestone
+// 4. Countdown
 // ==========================================
-const coreSchedule = [
-  { dateStr: "2026-12-20", time: "23:00 น.", title: "ปิดรับสมัคร & ส่งผลงาน Submission Form", note: "ส่งแยกต่างหากจากฟอร์มสมัคร ภายใน 23.00 น.", highlight: true },
-  { dateStr: "2027-01-07", time: "ทั้งวัน", title: "ประกาศผลทีมที่ผ่านเข้ารอบ (Qualified Teams)", note: "ติดตามประกาศทางเพจและอีเมล" },
-  { dateStr: "2027-01-16", time: "ทั้งวัน", title: "Workshop 1", note: "อบรมพัฒนาไอเดียธุรกิจ" },
-  { dateStr: "2027-01-23", time: "ทั้งวัน", title: "Workshop 2", note: "อบรมพัฒนาโมเดลธุรกิจ" },
-  { dateStr: "2027-01-30", time: "ทั้งวัน", title: "Workshop 3", note: "เตรียมความพร้อมก่อน Pitch" },
-  { dateStr: "2027-02-07", time: "ทั้งวัน", title: "Semi-final Pitch", note: "คัดเลือก 5 ทีมตัวแทนจุฬาฯ", highlight: true },
-  { dateStr: "2027-03-05", time: "5–26 มี.ค.", title: "Mentoring Session", note: "ช่วงรับคำปรึกษาจาก Mentor" },
-  { dateStr: "2027-03-28", time: "ทั้งวัน", title: "Final Pitch", note: "รอบชิงชนะเลิศ ชิงเงินรางวัลรวมสูงสุด 50,000 บาท", highlight: true }
-];
-
 function updateCountdown() {
   const now = new Date();
   const target = new Date("2026-12-20T23:00:00+07:00");
@@ -210,25 +249,31 @@ setInterval(updateCountdown, 1000);
 updateCountdown();
 
 // ==========================================
-// 5. Real-time Task Board & KPI Summary
+// 5. Real-time Task Board + บันทึกอัปเดตย่อยในแต่ละงาน
 // ==========================================
 const tasksCol = collection(db, "tasks");
 const taskForm = document.getElementById("taskForm");
 let allTasks = [];
 let currentTaskFilter = "all";
+let activeProgressTaskId = null;
+let activeProgressTaskTitle = "";
 
 document.getElementById("btnOpenTaskForm").onclick = () => taskForm.classList.toggle("hidden");
 document.getElementById("btnCancelTask").onclick = () => taskForm.classList.add("hidden");
 
 taskForm.onsubmit = async (e) => {
   e.preventDefault();
+  const title = document.getElementById("inputTaskTitle").value.trim();
+  const assignee = document.getElementById("inputTaskAssignee").value.trim();
   await addDoc(tasksCol, {
-    title: document.getElementById("inputTaskTitle").value.trim(),
-    assignee: document.getElementById("inputTaskAssignee").value.trim(),
+    title,
+    assignee,
     phase: document.getElementById("inputTaskPhase").value,
     status: "todo",
+    updates: [],
     createdAt: serverTimestamp()
   });
+  await logTeamActivity("task", `➕ เพิ่มงาน <strong>"${title}"</strong> (ผู้รับผิดชอบ: ${assignee})`);
   taskForm.reset();
   taskForm.classList.add("hidden");
 };
@@ -241,6 +286,27 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
     renderTasks();
   };
 });
+
+// Modal อัปเดตความคืบหน้างาน
+const progressModal = document.getElementById("progressModal");
+const progressForm = document.getElementById("progressForm");
+document.getElementById("closeProgressModal").onclick = () => progressModal.classList.add("hidden");
+document.getElementById("cancelProgressModal").onclick = () => progressModal.classList.add("hidden");
+
+progressForm.onsubmit = async (e) => {
+  e.preventDefault();
+  if (!activeProgressTaskId) return;
+  const by = document.getElementById("inputUpdaterName").value.trim();
+  const note = document.getElementById("inputProgressNote").value.trim();
+  const at = new Date().toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  await updateDoc(doc(db, "tasks", activeProgressTaskId), {
+    updates: arrayUnion({ by, note, at })
+  });
+  await logTeamActivity("progress", `📝 <strong>${by}</strong> อัปเดตงาน "${activeProgressTaskTitle}": ${note}`);
+  progressForm.reset();
+  progressModal.classList.add("hidden");
+};
 
 function renderTasks() {
   const total = allTasks.length;
@@ -264,33 +330,63 @@ function renderTasks() {
   });
 
   if (filtered.length === 0) {
-    list.innerHTML = `<div class="white-card" style="text-align:center;color:#64748b;">ยังไม่มีรายการงานในหมวดนี้ กด "+ เพิ่มงานย่อย" ด้านบนได้เลย</div>`;
+    list.innerHTML = `<div class="white-card" style="text-align:center;color:#64748b;">ยังไม่มีรายการงานในหมวดนี้ กด "+ เพิ่มงานใหม่" ด้านบนได้เลย</div>`;
     return;
   }
 
   filtered.forEach((task) => {
     const isDone = task.status === "done";
+    const updates = Array.isArray(task.updates) ? task.updates : [];
+
     const row = document.createElement("div");
     row.className = `task-row ${isDone ? "done" : ""}`;
     row.innerHTML = `
-      <div>
-        <div class="t-title"><strong>${task.title}</strong></div>
-        <div class="t-meta">
-          <span class="meta-chip">👤 ${task.assignee}</span>
-          <span class="meta-chip">🚩 ${task.phase}</span>
+      <div class="task-top-line">
+        <div>
+          <div class="t-title"><strong>${task.title}</strong></div>
+          <div class="t-meta">
+            <span class="meta-chip">👤 ${task.assignee}</span>
+            <span class="meta-chip">🚩 ${task.phase}</span>
+            <span class="meta-chip">💬 อัปเดต ${updates.length} ครั้ง</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-blue-soft" data-act="note">📝 อัปเดตความคืบหน้า</button>
+          <button class="btn btn-sm ${isDone ? "btn-light" : "btn-primary"}" data-act="toggle">
+            ${isDone ? "↩️ ทำใหม่" : "✅ เสร็จแล้ว"}
+          </button>
+          <button class="btn btn-sm btn-danger-soft" data-act="del">ลบ</button>
         </div>
       </div>
-      <div style="display:flex;gap:0.45rem;">
-        <button class="btn btn-sm ${isDone ? "btn-light" : "btn-primary"}" data-act="toggle">
-          ${isDone ? "↩️ ทำใหม่" : "✅ เสร็จแล้ว"}
-        </button>
-        <button class="btn btn-sm btn-danger-soft" data-act="del">ลบ</button>
-      </div>
+      ${
+        updates.length > 0
+          ? `<div class="task-updates-box">
+              ${updates
+                .map((u) => `<div class="update-entry"><span>${u.by}:</span> ${u.note} <small>(${u.at})</small></div>`)
+                .join("")}
+            </div>`
+          : ""
+      }
     `;
-    row.querySelector('[data-act="toggle"]').onclick = () =>
-      updateDoc(doc(db, "tasks", task.id), { status: isDone ? "todo" : "done" });
-    row.querySelector('[data-act="del"]').onclick = () =>
-      deleteDoc(doc(db, "tasks", task.id));
+
+    row.querySelector('[data-act="note"]').onclick = () => {
+      activeProgressTaskId = task.id;
+      activeProgressTaskTitle = task.title;
+      document.getElementById("progressTaskName").textContent = `งาน: ${task.title}`;
+      progressModal.classList.remove("hidden");
+    };
+
+    row.querySelector('[data-act="toggle"]').onclick = async () => {
+      const nextStatus = isDone ? "todo" : "done";
+      await updateDoc(doc(db, "tasks", task.id), { status: nextStatus });
+      if (nextStatus === "done") {
+        await logTeamActivity("done", `✅ งาน <strong>"${task.title}"</strong> เสร็จสมบูรณ์แล้ว!`);
+      } else {
+        await logTeamActivity("task", `↩️ เปิดงาน <strong>"${task.title}"</strong> กลับมาทำต่อ`);
+      }
+    };
+
+    row.querySelector('[data-act="del"]').onclick = () => deleteDoc(doc(db, "tasks", task.id));
     list.appendChild(row);
   });
 }
@@ -313,15 +409,28 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 });
 
 // ==========================================
-// 7. Calendar & Planner (สไตล์รากแก้ว)
+// 7. Google Calendar Style + Multi-day Events + Click-to-Create
 // ==========================================
 const thaiMonths = [
   "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
   "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
 ];
 
-let calYear = 2026;
-let calMonth = 11; // ธันวาคม (0-indexed)
+const coreSchedule = [
+  { dateStr: "2026-12-07", endDateStr: "2026-12-20", time: "7–20 ธ.ค. 2569", title: "ช่วงรับสมัครทีม (Application)", note: "กรอกฟอร์มสมัครและเตรียมส่งผลงานรอบแรก", color: "purple" },
+  { dateStr: "2026-12-20", endDateStr: "2026-12-20", time: "ปิดรับ 23:00 น.", title: "ปิดรับสมัคร & ส่งผลงาน Submission Form", note: "ต้องส่งผลงานแยกใน Submission Form ภายใน 23.00 น.", color: "pink" },
+  { dateStr: "2027-01-07", endDateStr: "2027-01-07", time: "ทั้งวัน", title: "ประกาศผลทีมที่ผ่านเข้ารอบ", note: "Qualified Teams Announcement", color: "blue" },
+  { dateStr: "2027-01-16", endDateStr: "2027-01-16", time: "ทั้งวัน", title: "Workshop 1", note: "อบรมพัฒนาไอเดียธุรกิจ", color: "blue" },
+  { dateStr: "2027-01-23", endDateStr: "2027-01-23", time: "ทั้งวัน", title: "Workshop 2", note: "อบรมพัฒนาโมเดลธุรกิจ", color: "blue" },
+  { dateStr: "2027-01-30", endDateStr: "2027-01-30", time: "ทั้งวัน", title: "Workshop 3", note: "เตรียมความพร้อมก่อน Pitch", color: "blue" },
+  { dateStr: "2027-02-07", endDateStr: "2027-02-07", time: "ทั้งวัน", title: "Semi-final Pitch", note: "คัดเลือก 5 ทีมตัวแทนจุฬาฯ", color: "pink" },
+  { dateStr: "2027-03-05", endDateStr: "2027-03-26", time: "5–26 มี.ค. 2570", title: "Mentoring Session", note: "ช่วงรับคำปรึกษาจาก Mentor ก่อนรอบชิง", color: "green" },
+  { dateStr: "2027-03-28", endDateStr: "2027-03-28", time: "ทั้งวัน", title: "Final Pitch", note: "รอบชิงชนะเลิศ ชิงเงินรางวัลรวมสูงสุด 50,000 บาท", color: "pink" }
+];
+
+const todayObj = new Date();
+let calYear = todayObj.getFullYear();
+let calMonth = todayObj.getMonth();
 let customEvents = [];
 
 const monthSel = document.getElementById("calMonthSelect");
@@ -354,9 +463,10 @@ document.getElementById("calNextMonth").onclick = () => {
   if (calMonth > 11) { calMonth = 0; calYear++; }
   renderCalendar();
 };
-document.getElementById("calJumpEvent").onclick = () => {
-  calYear = 2026;
-  calMonth = 11;
+document.getElementById("calJumpToday").onclick = () => {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
   renderCalendar();
 };
 
@@ -365,76 +475,149 @@ function formatThaiDate(dateStr) {
   return `${d} ${thaiMonths[m - 1]} ${y + 543}`;
 }
 
+// Modal เพิ่มนัดหมาย
+const eventModal = document.getElementById("eventModal");
+const eventForm = document.getElementById("eventForm");
+
+function openCreateEventModal(defaultIsoDate) {
+  const iso = defaultIsoDate || new Date().toISOString().slice(0, 10);
+  document.getElementById("inputEventDate").value = iso;
+  document.getElementById("inputEventEndDate").value = iso;
+  eventModal.classList.remove("hidden");
+}
+
+document.getElementById("btnOpenEventModal").onclick = () => openCreateEventModal();
+document.getElementById("closeEventModal").onclick = () => eventModal.classList.add("hidden");
+document.getElementById("cancelEventModal").onclick = () => eventModal.classList.add("hidden");
+
+eventForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const title = document.getElementById("inputEventTitle").value.trim();
+  const dateStr = document.getElementById("inputEventDate").value;
+  const endDateStr = document.getElementById("inputEventEndDate").value || dateStr;
+
+  await addDoc(collection(db, "events"), {
+    title,
+    dateStr,
+    endDateStr: endDateStr < dateStr ? dateStr : endDateStr,
+    time: document.getElementById("inputEventTime").value.trim() || "ทั้งวัน",
+    color: document.getElementById("inputEventColor").value,
+    note: document.getElementById("inputEventNote").value.trim(),
+    createdAt: serverTimestamp()
+  });
+
+  await logTeamActivity("event", `📅 ลงปฏิทิน: <strong>${title}</strong> (${formatThaiDate(dateStr)})`);
+  eventForm.reset();
+  eventModal.classList.add("hidden");
+};
+
+// Modal ดูรายละเอียดนัดหมาย
+const detailModal = document.getElementById("eventDetailModal");
+document.getElementById("closeDetailModal").onclick = () => detailModal.classList.add("hidden");
+document.getElementById("okDetailModal").onclick = () => detailModal.classList.add("hidden");
+
+function openEventDetail(ev) {
+  document.getElementById("detailTitle").textContent = ev.title;
+  const dateLabel =
+    ev.endDateStr && ev.endDateStr !== ev.dateStr
+      ? `${formatThaiDate(ev.dateStr)} – ${formatThaiDate(ev.endDateStr)} • ${ev.time}`
+      : `${formatThaiDate(ev.dateStr)} • ${ev.time}`;
+  document.getElementById("detailDateTime").textContent = dateLabel;
+  document.getElementById("detailNote").textContent = ev.note || "ไม่มีรายละเอียดเพิ่มเติม";
+  document.getElementById("detailColorBadge").textContent = ev.id ? "กำหนดการของทีม" : "กำหนดการโครงการ";
+
+  const delBtn = document.getElementById("btnDeleteEvent");
+  if (ev.id) {
+    delBtn.classList.remove("hidden");
+    delBtn.onclick = async () => {
+      await deleteDoc(doc(db, "events", ev.id));
+      detailModal.classList.add("hidden");
+    };
+  } else {
+    delBtn.classList.add("hidden");
+  }
+  detailModal.classList.remove("hidden");
+}
+
 function renderCalendar() {
   monthSel.value = calMonth;
   yearSel.value = calYear;
+  document.getElementById("gcalMonthTitle").textContent = `${thaiMonths[calMonth]} ${calYear + 543}`;
 
   const allEvents = [...coreSchedule, ...customEvents].sort((a, b) => a.dateStr.localeCompare(b.dateStr));
   const firstDay = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const todayIso = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, "0")}-${String(todayObj.getDate()).padStart(2, "0")}`;
 
   const grid = document.getElementById("calDaysGrid");
   grid.innerHTML = "";
 
   for (let i = 0; i < firstDay; i++) {
     const empty = document.createElement("div");
-    empty.className = "cal-cell empty";
+    empty.className = "gcal-cell other-month";
     grid.appendChild(empty);
   }
 
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const dayEvents = allEvents.filter((ev) => ev.dateStr === iso);
+    const dayEvents = allEvents.filter((ev) => {
+      const end = ev.endDateStr || ev.dateStr;
+      return iso >= ev.dateStr && iso <= end;
+    });
 
     const cell = document.createElement("div");
-    cell.className = `cal-cell ${dayEvents.length ? "has-event" : ""}`;
-    cell.innerHTML = `
-      <span class="cal-day-num">${d}</span>
-      ${dayEvents.map((ev) => `<span class="cal-event-tag" title="${ev.title}">${ev.title}</span>`).join("")}
-    `;
+    cell.className = "gcal-cell";
+    cell.onclick = () => openCreateEventModal(iso);
+
+    const top = document.createElement("div");
+    top.className = "gcal-date-top";
+    top.innerHTML = `<span class="gcal-num ${iso === todayIso ? "today" : ""}">${d}</span>`;
+    cell.appendChild(top);
+
+    dayEvents.slice(0, 3).forEach((ev) => {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = `gcal-pill ${ev.color || "purple"}`;
+      pill.textContent = ev.title;
+      pill.onclick = (e) => {
+        e.stopPropagation();
+        openEventDetail(ev);
+      };
+      cell.appendChild(pill);
+    });
+
+    if (dayEvents.length > 3) {
+      const more = document.createElement("small");
+      more.style.cssText = "font-size:0.68rem;color:#64748b;padding-left:4px;";
+      more.textContent = `+${dayEvents.length - 3} เพิ่มเติม`;
+      cell.appendChild(more);
+    }
+
     grid.appendChild(cell);
   }
 
-  // Render ฝั่งขวา: รายการกำหนดการ (Planner)
+  // Render Agenda ด้านขวา
   const planner = document.getElementById("plannerList");
   planner.innerHTML = "";
   allEvents.forEach((ev) => {
     const item = document.createElement("div");
-    item.className = `planner-item ${ev.highlight ? "highlight" : ""}`;
+    item.className = `planner-item ${ev.color || "purple"}`;
+    const dateRange =
+      ev.endDateStr && ev.endDateStr !== ev.dateStr
+        ? `${formatThaiDate(ev.dateStr)} – ${formatThaiDate(ev.endDateStr)}`
+        : formatThaiDate(ev.dateStr);
+
     item.innerHTML = `
-      <div>
-        <div class="pl-date">${formatThaiDate(ev.dateStr)} • ${ev.time || "ทั้งวัน"}</div>
-        <div class="pl-title">${ev.title}</div>
-        ${ev.note ? `<div class="pl-note">${ev.note}</div>` : ""}
-      </div>
-      ${ev.id ? `<button class="btn btn-sm btn-danger-soft">ลบ</button>` : ""}
+      <div class="pl-date">${dateRange} • ${ev.time}</div>
+      <div class="pl-title">${ev.title}</div>
+      ${ev.note ? `<div class="pl-note">${ev.note}</div>` : ""}
     `;
-    if (ev.id) {
-      item.querySelector("button").onclick = () => deleteDoc(doc(db, "events", ev.id));
-    }
+    item.onclick = () => openEventDetail(ev);
     planner.appendChild(item);
   });
 }
 
-const eventsCol = collection(db, "events");
-const eventForm = document.getElementById("eventForm");
-document.getElementById("btnOpenEventForm").onclick = () => eventForm.classList.toggle("hidden");
-document.getElementById("btnCancelEvent").onclick = () => eventForm.classList.add("hidden");
-
-eventForm.onsubmit = async (e) => {
-  e.preventDefault();
-  await addDoc(eventsCol, {
-    dateStr: document.getElementById("inputEventDate").value,
-    title: document.getElementById("inputEventTitle").value.trim(),
-    note: document.getElementById("inputEventNote").value.trim(),
-    time: "กำหนดการทีม",
-    createdAt: serverTimestamp()
-  });
-  eventForm.reset();
-  eventForm.classList.add("hidden");
-};
-
-onSnapshot(query(eventsCol, orderBy("dateStr", "asc")), (snap) => {
+onSnapshot(query(collection(db, "events"), orderBy("dateStr", "asc")), (snap) => {
   customEvents = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   renderCalendar();
 });
@@ -456,11 +639,13 @@ document.getElementById("btnCancelLink").onclick = () => linkForm.classList.add(
 
 linkForm.onsubmit = async (e) => {
   e.preventDefault();
+  const label = document.getElementById("inputLinkLabel").value.trim();
   await addDoc(linksCol, {
-    label: document.getElementById("inputLinkLabel").value.trim(),
+    label,
     url: document.getElementById("inputLinkUrl").value.trim(),
     createdAt: serverTimestamp()
   });
+  await logTeamActivity("task", `🔗 เพิ่มลิงก์เอกสาร: <strong>${label}</strong>`);
   linkForm.reset();
   linkForm.classList.add("hidden");
 };
