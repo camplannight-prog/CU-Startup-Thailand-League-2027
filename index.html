@@ -110,6 +110,37 @@
       </div>
     </section>
 
+        <!-- โซนการ์ดประกาศ & เตือนเงื่อนไขโครงการ (เขียนเพิ่มเองได้ผ่าน Cards) -->
+    <section class="card">
+      <div class="card-header">
+        <h3>📌 การ์ดประกาศ & เตือนเงื่อนไขสำคัญ</h3>
+        <button class="btn btn-gold" id="btnToggleAnnounceForm">+ เขียนประกาศใหม่</button>
+      </div>
+
+      <!-- ฟอร์มสร้างการ์ดประกาศเอง -->
+      <form id="announceForm" class="inline-form hidden">
+        <div class="form-grid">
+          <select id="inputAnnounceCategory">
+            <option value="DEADLINE">🚨 เดดไลน์ด่วน (DEADLINE)</option>
+            <option value="RULE">⚖️ เงื่อนไข/กติกา (RULE)</option>
+            <option value="MEETING">🗓️ นัดประชุม/อัปเดต (MEETING)</option>
+            <option value="NOTICE">📢 ประกาศทั่วไป (NOTICE)</option>
+          </select>
+          <input type="text" id="inputAnnounceTitle" placeholder="หัวข้อประกาศ (เช่น อย่าลืมส่ง Submission Form)" required />
+        </div>
+        <textarea id="inputAnnounceText" rows="2" placeholder="รายละเอียดประกาศหรือเงื่อนไขที่ต้องการเตือนทีม..." required></textarea>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelAnnounce">ยกเลิก</button>
+          <button type="submit" class="btn btn-gold">💾 บันทึกการ์ดประกาศ</button>
+        </div>
+      </form>
+
+      <!-- ตารางแสดงการ์ดประกาศทั้งหมด -->
+      <div class="notice-cards-grid" id="announceCardsGrid">
+        <!-- การ์ดประกาศจาก Firebase และกติกาหลักจะแสดงที่นี่ -->
+      </div>
+    </section>
+
     <!-- 3. Real-time Task Board -->
     <section class="card">
       <div class="card-header">
