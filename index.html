@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CU STL 2027 — Team Ops Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- พื้นหลังดวงดาวธีมโปสเตอร์ -->
+  <div class="star-bg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="crest">🛡️</span>
+      <div>
+        <span class="badge-event">CU STARTUP THAILAND LEAGUE 2027</span>
+        <h1>TEAM OPERATIONS HUB</h1>
+      </div>
+    </div>
+    <div class="sync-status" id="syncStatus">
+      <span class="dot"></span> กำลังเชื่อมต่อ Firebase...
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Hero Section: โชว์ชื่อทีมและนำเสนอโปรเจกต์สั้นๆ -->
+    <section class="card hero-card">
+      <div class="hero-header">
+        <div>
+          <span class="tag-pill" id="displayTeamName">ชื่อทีม: THE VANGUARD CU</span>
+          <h2 id="displayProjectName">ชื่อโปรเจกต์: คลิก "แก้ไขข้อมูลทีม" เพื่อตั้งชื่อโปรเจกต์ของคุณ</h2>
+        </div>
+        <button class="btn btn-gold-outline" id="btnEditTeam">✏️ แก้ไขข้อมูลทีม</button>
+      </div>
+      <p class="pitch-text" id="displayPitch">
+        “พื้นที่สรุป Elevator Pitch สั้นๆ 1–2 ประโยค เพื่อย้ำเป้าหมายและคุณค่าหลักของโปรเจกต์ให้ทุกคนในทีมเห็นตรงกันทุกครั้งที่เข้ามาอัปเดตงาน”
+      </p>
+
+      <!-- ฟอร์มแก้ไขข้อมูลทีม (ซ่อนไว้ กดปุ่มถึงเปิด) -->
+      <form id="teamForm" class="inline-form hidden">
+        <div class="form-grid">
+          <input type="text" id="inputTeamName" placeholder="ชื่อทีม (เช่น Team Phoenix)" required />
+          <input type="text" id="inputProjectName" placeholder="ชื่อโปรเจกต์ / Startup" required />
+        </div>
+        <textarea id="inputPitch" rows="2" placeholder="คำโปรยนำเสนอโปรเจกต์สั้นๆ (Elevator Pitch)..." required></textarea>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelTeam">ยกเลิก</button>
+          <button type="submit" class="btn btn-gold">💾 บันทึกข้อมูลทีม</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Grid บน: ป้ายประกาศสไลด์ใหญ่ (เลื่อนทุก 2 วิ) + Countdown -->
+    <section class="grid-two">
+      <!-- ป้ายประกาศสไลด์ขนาดใหญ่ -->
+      <div class="card slider-card">
+        <div class="card-header">
+          <h3>📣 ประกาศสำคัญของทีม</h3>
+          <button class="btn btn-sm btn-gold-outline" id="btnToggleAnnounceForm">+ เพิ่มประกาศ</button>
+        </div>
+
+        <div class="carousel-box" id="carouselBox">
+          <div class="slide-content" id="slideContent">
+            <span class="slide-tag">URGENT QUEST</span>
+            <p class="slide-text">ส่งผลงานผ่าน Submission Form แยกต่างหาก ภายใน 20 ธ.ค. 2026 เวลา 23.00 น.</p>
+          </div>
+          <div class="carousel-controls">
+            <button class="nav-arrow" id="prevSlide" aria-label="ก่อนหน้า">❮</button>
+            <div class="dots" id="slideDots"></div>
+            <button class="nav-arrow" id="nextSlide" aria-label="ถัดไป">❯</button>
+          </div>
+        </div>
+
+        <!-- ฟอร์มเพิ่ม/จัดการประกาศ -->
+        <form id="announceForm" class="inline-form hidden">
+          <input type="text" id="inputAnnounceTag" placeholder="ป้ายกำกับ (เช่น URGENT, MEETING)" value="NOTICE" />
+          <input type="text" id="inputAnnounceText" placeholder="ข้อความประกาศสั้นๆ อ่านง่าย..." required />
+          <div class="form-actions">
+            <button type="button" class="btn btn-sm btn-danger" id="btnDeleteCurrentSlide">ลบสไลด์นี้</button>
+            <button type="submit" class="btn btn-sm btn-gold">เพิ่มสไลด์</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Countdown & Timeline -->
+      <div class="card countdown-card">
+        <div class="card-header">
+          <h3>⏳ นับถอยหลังสู่เดดไลน์ถัดไป</h3>
+          <span class="phase-badge" id="nextMilestoneName">Submission Deadline</span>
+        </div>
+
+        <div class="timer-grid">
+          <div class="time-box"><span id="cdDays">00</span><small>วัน</small></div>
+          <div class="time-box"><span id="cdHours">00</span><small>ชั่วโมง</small></div>
+          <div class="time-box"><span id="cdMinutes">00</span><small>นาที</small></div>
+          <div class="time-box"><span id="cdSeconds">00</span><small>วินาที</small></div>
+        </div>
+
+        <div class="mini-timeline">
+          <div class="tl-item active"><span>20 ธ.ค. 26</span> ปิดรับสมัคร & ส่งผลงาน (23.00 น.)</div>
+          <div class="tl-item"><span>7 ม.ค. 27</span> ประกาศผลทีมเข้ารอบ</div>
+          <div class="tl-item"><span>16, 23, 30 ม.ค.</span> Workshop 1–3</div>
+          <div class="tl-item"><span>7 ก.พ. 27</span> Semi-final Pitch</div>
+          <div class="tl-item"><span>28 มี.ค. 27</span> Final Pitch</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Real-time Task Board -->
+    <section class="card">
+      <div class="card-header">
+        <h3>⚔️ กระดานอัปเดตงานทีม (Real-time Sync)</h3>
+        <button class="btn btn-gold" id="btnToggleTaskForm">+ เพิ่มงานใหม่</button>
+      </div>
+
+      <form id="taskForm" class="inline-form hidden">
+        <div class="form-grid-3">
+          <input type="text" id="inputTaskTitle" placeholder="ชื่องาน (เช่น ทำ Pitch Deck รอบคัดเลือก)" required />
+          <input type="text" id="inputTaskAssignee" placeholder="ผู้รับผิดชอบ (เช่น เป้อ)" required />
+          <select id="inputTaskPhase">
+            <option value="Qualifying (20 ธ.ค.)">Qualifying (20 ธ.ค.)</option>
+            <option value="Workshop 1-3">Workshop 1–3</option>
+            <option value="Semi-final (7 ก.พ.)">Semi-final (7 ก.พ.)</option>
+            <option value="Mentoring">Mentoring Session</option>
+            <option value="Final Pitch (28 มี.ค.)">Final Pitch (28 มี.ค.)</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelTask">ยกเลิก</button>
+          <button type="submit" class="btn btn-gold">บันทึกงานลงระบบ</button>
+        </div>
+      </form>
+
+      <div class="task-list" id="taskList">
+        <!-- รายการงานจะถูก Render จาก Firebase ที่นี่ -->
+      </div>
+    </section>
+
+    <!-- 4. Quick Link & Doc Hub -->
+    <section class="card">
+      <div class="card-header">
+        <h3>🏰 Quick Link & Doc Hub</h3>
+        <button class="btn btn-sm btn-gold-outline" id="btnToggleLinkForm">+ เพิ่มลิงก์</button>
+      </div>
+
+      <form id="linkForm" class="inline-form hidden">
+        <div class="form-grid">
+          <input type="text" id="inputLinkLabel" placeholder="ชื่อเอกสาร / ลิงก์ (เช่น Qualifying Booklet)" required />
+          <input type="url" id="inputLinkUrl" placeholder="https://..." required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelLink">ยกเลิก</button>
+          <button type="submit" class="btn btn-gold">เพิ่มลิงก์</button>
+        </div>
+      </form>
+
+      <div class="link-grid" id="linkGrid">
+        <!-- การ์ดลิงก์จะถูก Render ที่นี่ -->
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
