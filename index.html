@@ -3,386 +3,506 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CU-STL OPS 2027 | ระบบปฏิบัติการทีมแข่ง Startup</title>
+  <title>CU-STL OPS 2027 — Team Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <!-- Lucide Icons (ไอคอนเส้นบางสไตล์ shadcn/ui) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-  <!-- Top Header -->
-  <header class="ops-header">
-    <div class="header-inner">
-      <div class="header-left">
-        <div class="logo-box">CU</div>
-        <div>
-          <div class="title-row">
-            <h1>CU-STL OPS 2027</h1>
-            <span class="sync-pill" id="syncStatus">● กำลังเชื่อมต่อ...</span>
-          </div>
-          <p class="subtitle">CU Startup Thailand League 2027 • ตัวแทนจุฬาลงกรณ์มหาวิทยาลัย</p>
-        </div>
-      </div>
-      <div class="header-right">
-        <button class="btn-header-outline" id="btnEditTeam">✏️ ข้อมูลทีม & Pitch</button>
-        <button class="btn-header-solid" id="btnQuickAddNotice">+ เขียนประกาศ</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="main-wrap">
-    <!-- กล่องชื่อทีม & Elevator Pitch -->
-    <section class="white-card team-banner">
-      <div class="team-banner-top">
-        <div>
-          <span class="team-badge" id="displayTeamName">ทีม: ยังไม่ได้ตั้งชื่อทีม</span>
-          <h2 id="displayProjectName">ชื่อโปรเจกต์ / Startup ของทีม</h2>
-        </div>
-      </div>
-      <p class="team-pitch" id="displayPitch">
-        “คลิกปุ่ม 'ข้อมูลทีม & Pitch' มุมขวาบน เพื่อใส่ชื่อทีม ชื่อโปรเจกต์ และคำโปรยสั้นๆ ให้ทุกคนในทีมเห็นตรงกัน”
-      </p>
-
-      <form id="teamForm" class="edit-drawer hidden">
-        <div class="grid-2">
-          <input type="text" id="inputTeamName" placeholder="ชื่อทีม (เช่น Team Phoenix)" required />
-          <input type="text" id="inputProjectName" placeholder="ชื่อโปรเจกต์ / Startup" required />
-        </div>
-        <textarea id="inputPitch" rows="2" placeholder="สรุป Elevator Pitch สั้นๆ 1–2 ประโยค..." required></textarea>
-        <div class="drawer-actions">
-          <button type="button" class="btn btn-light" id="btnCancelTeam">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">💾 บันทึกข้อมูลทีม</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- ป้ายประกาศสไลด์ใหญ่ (เลื่อนทุก 2 วินาที) -->
-    <section class="white-card big-slider-card" id="carouselBox">
-      <div class="slider-left">
-        <span class="slider-pill" id="slideTag">DEADLINE</span>
-        <div id="slideBody" class="slide-fade">
-          <h3 id="slideTitle">ปิดรับสมัคร & ส่งผลงานรอบคัดเลือก</h3>
-          <p id="slideText">กรอกฟอร์มสมัคร และส่งผลงานแยกผ่าน Submission Form ภายใน 20 ธ.ค. 2026 เวลา 23.00 น.</p>
-        </div>
-      </div>
-      <div class="slider-controls">
-        <button class="circle-nav" id="prevSlide" title="ก่อนหน้า">❮</button>
-        <div class="slider-dots" id="slideDots"></div>
-        <button class="circle-nav" id="nextSlide" title="ถัดไป">❯</button>
-      </div>
-    </section>
-
-    <!-- แถว Hero คู่: Countdown + Next Milestone -->
-    <section class="hero-pair">
-      <div class="countdown-banner">
-        <div>
-          <span class="cd-label">⏳ นับถอยหลังสู่เดดไลน์ถัดไป</span>
-          <p class="cd-sub" id="cdTargetSub">ส่งผลงานรอบ Qualifying Round (20 ธ.ค. 69)</p>
-        </div>
-        <div class="cd-number-box">
-          <strong id="cdDaysText">อีก 5 วัน</strong>
-          <small id="cdExactTime">00 ชม. 00 นาที 00 วิ</small>
-        </div>
-      </div>
-
-      <div class="white-card milestone-card">
-        <div class="ms-info">
-          <span class="ms-tag">🚩 เป้าหมายถัดไป (Next Milestone)</span>
-          <h3 id="msTitle">ส่งผลงานผ่าน Submission Form</h3>
-          <p id="msDate">20 ธันวาคม 2569 • 23:00 น.</p>
-        </div>
-        <span class="urgent-pill">โค้งสุดท้าย!</span>
-      </div>
-    </section>
-
-    <!-- 4 การ์ดสรุป KPI -->
-    <section class="kpi-grid">
-      <div class="white-card kpi-box">
-        <div class="kpi-top"><span>ความคืบหน้าภาพรวม</span><span>📈</span></div>
-        <div class="kpi-val" id="kpiPercent">0%</div>
-        <div class="progress-track"><div class="progress-fill" id="kpiBar" style="width: 0%"></div></div>
-      </div>
-
-      <div class="white-card kpi-box">
-        <div class="kpi-top"><span>งานทั้งหมดในระบบ</span><span>📋</span></div>
-        <div class="kpi-val" id="kpiTotalTasks">0</div>
-        <small class="kpi-foot" id="kpiDoneSub">เสร็จสมบูรณ์ 0 รายการ</small>
-      </div>
-
-      <div class="white-card kpi-box">
-        <div class="kpi-top"><span>กำลังดำเนินการ</span><span>⚡</span></div>
-        <div class="kpi-val" id="kpiPendingTasks">0</div>
-        <small class="kpi-foot">งานที่ต้องติดตามต่อ</small>
-      </div>
-
-      <div class="white-card kpi-box">
-        <div class="kpi-top"><span>ประกาศ & เงื่อนไข</span><span>📌</span></div>
-        <div class="kpi-val" id="kpiNoticeCount">3</div>
-        <small class="kpi-foot">กติกา & แจ้งเตือนทีม</small>
-      </div>
-    </section>
-
-    <!-- แถบเมนู Tabs + ปุ่ม Action -->
-    <section class="toolbar-row">
-      <div class="tabs-group">
-        <button class="tab-btn active" data-tab="tab-ops">🗂️ งานทีม & ประวัติอัปเดต</button>
-        <button class="tab-btn" data-tab="tab-calendar">📅 ปฏิทิน (Google Style)</button>
-        <button class="tab-btn" data-tab="tab-links">🔗 ลิงก์ & เอกสาร</button>
-      </div>
-      <div class="action-group">
-        <button class="btn btn-primary" id="btnOpenTaskForm">+ เพิ่มงานใหม่</button>
-        <button class="btn btn-pink" id="btnOpenEventModal">📅 ลงตารางนัดหมาย</button>
-      </div>
-    </section>
-
-    <!-- ฟอร์มเขียนประกาศ -->
-    <form id="announceForm" class="white-card edit-drawer hidden">
-      <h4>📌 เขียนการ์ดประกาศ / เตือนเงื่อนไขใหม่</h4>
-      <div class="grid-2">
-        <select id="inputAnnounceCategory">
-          <option value="DEADLINE">🚨 เดดไลน์ด่วน (DEADLINE)</option>
-          <option value="RULE">⚖️ เงื่อนไข/กติกา (RULE)</option>
-          <option value="MEETING">🗓️ นัดประชุม/อัปเดต (MEETING)</option>
-          <option value="NOTICE">📢 ประกาศทั่วไป (NOTICE)</option>
-        </select>
-        <input type="text" id="inputAnnounceTitle" placeholder="หัวข้อประกาศ (เช่น อย่าลืมส่ง Submission Form)" required />
-      </div>
-      <textarea id="inputAnnounceText" rows="2" placeholder="รายละเอียดประกาศหรือเงื่อนไขที่ต้องการเตือนทีม..." required></textarea>
-      <div class="drawer-actions">
-        <button type="button" class="btn btn-light" id="btnCancelAnnounce">ยกเลิก</button>
-        <button type="submit" class="btn btn-primary">💾 บันทึกการ์ดประกาศ</button>
-      </div>
-    </form>
-
-    <!-- ฟอร์มเพิ่มงานใหม่ -->
-    <form id="taskForm" class="white-card edit-drawer hidden">
-      <h4>⚔️ เพิ่มงานใหม่ให้ทีม (ซิงก์พร้อมกัน)</h4>
-      <div class="grid-3">
-        <input type="text" id="inputTaskTitle" placeholder="ชื่องาน (เช่น ทำ Pitch Deck รอบคัดเลือก)" required />
-        <input type="text" id="inputTaskAssignee" placeholder="ผู้รับผิดชอบ (เช่น เป้อ)" required />
-        <select id="inputTaskPhase">
-          <option value="Qualifying (20 ธ.ค.)">Qualifying (20 ธ.ค.)</option>
-          <option value="Workshop 1–3">Workshop 1–3</option>
-          <option value="Semi-final (7 ก.พ.)">Semi-final (7 ก.พ.)</option>
-          <option value="Mentoring Session">Mentoring Session</option>
-          <option value="Final Pitch (28 มี.ค.)">Final Pitch (28 มี.ค.)</option>
-        </select>
-      </div>
-      <div class="drawer-actions">
-        <button type="button" class="btn btn-light" id="btnCancelTask">ยกเลิก</button>
-        <button type="submit" class="btn btn-primary">💾 บันทึกงาน</button>
-      </div>
-    </form>
+  <div class="app-shell">
+    <!-- Overlay สำหรับปิด Sidebar บนมือถือ -->
+    <div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
 
     <!-- ==========================================
-         TAB 1: งานทีม + ประกาศเงื่อนไข + ประวัติการอัปเดต
+         LEFT SIDEBAR NAVIGATION
          ========================================== -->
-    <div id="tab-ops" class="tab-panel active">
-      <div class="ops-split-layout">
-        <!-- ฝั่งซ้าย: งานทีม & การ์ดประกาศ -->
-        <div class="ops-main-col">
-          <section class="section-block">
-            <div class="section-head">
-              <h3>📋 รายการงาน & ความคืบหน้าแต่ละส่วน</h3>
-              <div class="filter-pills">
-                <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
-                <button class="filter-btn" data-filter="todo">กำลังทำ</button>
-                <button class="filter-btn" data-filter="done">เสร็จแล้ว</button>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark">CU</div>
+          <div class="brand-text">
+            <strong>CU-STL OPS</strong>
+            <span>2027 Workspace</span>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="btnCloseSidebar" aria-label="ปิดเมนู">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- สถานะการซิงก์ -->
+      <div class="sync-badge" id="syncStatus">
+        <span class="status-dot"></span>
+        <span>กำลังเชื่อมต่อ...</span>
+      </div>
+
+      <!-- เมนูหลัก 5 หน้า -->
+      <nav class="nav-menu">
+        <span class="nav-label">เมนูหลัก</span>
+        <button class="nav-item active" data-tab="view-tasks">
+          <i data-lucide="check-square"></i>
+          <span>งานทีม</span>
+          <span class="nav-count" id="navTaskCount">0</span>
+        </button>
+        <button class="nav-item" data-tab="view-calendar">
+          <i data-lucide="calendar-days"></i>
+          <span>ปฏิทิน</span>
+        </button>
+        <button class="nav-item" data-tab="view-notices">
+          <i data-lucide="megaphone"></i>
+          <span>ประกาศ & กติกา</span>
+          <span class="nav-count" id="navNoticeCount">3</span>
+        </button>
+        <button class="nav-item" data-tab="view-activity">
+          <i data-lucide="history"></i>
+          <span>ประวัติการอัปเดต</span>
+        </button>
+        <button class="nav-item" data-tab="view-links">
+          <i data-lucide="link-2"></i>
+          <span>ลิงก์ & เอกสาร</span>
+        </button>
+      </nav>
+
+      <!-- ส่วนล่างของ Sidebar: Countdown ย่อ + ข้อมูลทีม -->
+      <div class="sidebar-footer">
+        <div class="mini-countdown">
+          <div class="mc-top">
+            <i data-lucide="clock"></i>
+            <span>เดดไลน์ถัดไป</span>
+          </div>
+          <strong id="cdDaysText">กำลังคำนวณ...</strong>
+          <small>Submission • 20 ธ.ค. 23:00 น.</small>
+        </div>
+
+        <button class="team-mini-btn" id="btnEditTeam">
+          <div class="team-avatar">
+            <i data-lucide="users"></i>
+          </div>
+          <div class="team-mini-info">
+            <strong id="displayTeamName">ยังไม่ได้ตั้งชื่อทีม</strong>
+            <span id="displayProjectName">คลิกเพื่อตั้งค่าทีม & Pitch</span>
+          </div>
+          <i data-lucide="chevrons-up-down" class="chevron-muted"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================
+         MAIN WORKSPACE
+         ========================================== -->
+    <div class="workspace">
+      <!-- Topbar บางๆ สไตล์ Minimal -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="btnOpenSidebar" aria-label="เปิดเมนู">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">งานทีม</h1>
+            <p class="page-subtitle" id="pageSubtitle">ติดตามสถานะและความคืบหน้าของทีมแบบเรียลไทม์</p>
+          </div>
+        </div>
+        <div class="topbar-actions" id="topbarActions">
+          <button class="btn btn-primary" id="btnOpenTaskModal">
+            <i data-lucide="plus"></i>
+            <span>เพิ่มงานใหม่</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- แถบแจ้งเตือนกติกา/เดดไลน์แบบนิ่ง (1 บรรทัด อ่านง่าย ไม่ขยับจนเวียนหัว) -->
+        <div class="alert-strip" id="topAlertStrip">
+          <i data-lucide="alert-circle"></i>
+          <div class="alert-text">
+            <strong>สำคัญ:</strong> กรอกฟอร์มสมัครแล้วอย่าลืมส่งผลงานแยกใน <strong>Submission Form</strong> ภายในวันที่ 20 ธ.ค. 2026 เวลา 23:00 น.
+          </div>
+          <button class="alert-link" id="btnGoToNotices">ดูกติกาทั้งหมด</button>
+        </div>
+
+        <!-- ==========================================
+             VIEW 1: งานทีม (Working Flow: Todo -> Doing -> Done)
+             ========================================== -->
+        <section id="view-tasks" class="view-panel active">
+          <!-- แถบสรุปความคืบหน้าแบบบาง -->
+          <div class="summary-bar">
+            <div class="summary-stats">
+              <div class="stat-pill">ความคืบหน้า <strong id="kpiPercent">0%</strong></div>
+              <div class="stat-divider"></div>
+              <div class="stat-pill">ทั้งหมด <strong id="kpiTotalTasks">0</strong></div>
+              <div class="stat-pill">กำลังทำ <strong id="kpiDoingTasks">0</strong></div>
+              <div class="stat-pill">เสร็จแล้ว <strong id="kpiDoneTasks">0</strong></div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="kpiBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- แถบค้นหา + กรองสถานะ (สไตล์ shadcn/ui/examples/tasks) -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="inputSearchTask" placeholder="ค้นหาชื่องาน หรือผู้รับผิดชอบ..." />
+            </div>
+            <div class="filter-group">
+              <button class="filter-chip active" data-filter="all">ทั้งหมด</button>
+              <button class="filter-chip" data-filter="todo">ยังไม่เริ่ม</button>
+              <button class="filter-chip" data-filter="doing">กำลังทำ</button>
+              <button class="filter-chip" data-filter="done">เสร็จแล้ว</button>
+            </div>
+          </div>
+
+          <!-- รายการงาน (Single-column สะอาดตา) -->
+          <div class="task-table-card">
+            <div class="task-table-head">
+              <div>งาน</div>
+              <div>ผู้รับผิดชอบ</div>
+              <div>รอบการแข่ง</div>
+              <div>สถานะ</div>
+              <div class="text-right">จัดการ</div>
+            </div>
+            <div id="taskList" class="task-table-body">
+              <!-- รายการงานจะถูก Render ที่นี่ -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: ปฏิทิน (Google Calendar Style)
+             ========================================== -->
+        <section id="view-calendar" class="view-panel hidden">
+          <div class="gcal-layout">
+            <div class="card gcal-main">
+              <div class="gcal-toolbar">
+                <div class="gcal-nav-left">
+                  <button class="btn btn-outline btn-sm" id="calJumpToday">วันนี้</button>
+                  <div class="arrow-group">
+                    <button class="icon-btn" id="calPrevMonth" aria-label="เดือนก่อนหน้า"><i data-lucide="chevron-left"></i></button>
+                    <button class="icon-btn" id="calNextMonth" aria-label="เดือนถัดไป"><i data-lucide="chevron-right"></i></button>
+                  </div>
+                  <h2 class="gcal-title" id="gcalMonthTitle">ธันวาคม 2569</h2>
+                </div>
+                <div class="gcal-nav-right">
+                  <select id="calMonthSelect" class="select-sm"></select>
+                  <select id="calYearSelect" class="select-sm"></select>
+                  <button class="btn btn-primary btn-sm" id="btnOpenEventModal">
+                    <i data-lucide="plus"></i>
+                    <span>เพิ่มนัดหมาย</span>
+                  </button>
+                </div>
               </div>
-            </div>
-            <div class="task-stack" id="taskList"></div>
-          </section>
 
-          <section class="section-block">
-            <div class="section-head">
-              <h3>📌 การ์ดประกาศ & เตือนเงื่อนไขโครงการ</h3>
-              <span class="hint-text">แสดงวนในป้ายด้านบนทุก 2 วินาที</span>
-            </div>
-            <div class="notice-grid" id="announceCardsGrid"></div>
-          </section>
-        </div>
-
-        <!-- ฝั่งขวา: ประวัติการอัปเดตล่าสุด (Activity Feed) -->
-        <aside class="white-card activity-sidebar">
-          <div class="activity-head">
-            <h3>🕒 ประวัติการอัปเดตล่าสุด</h3>
-            <span class="live-dot">LIVE</span>
-          </div>
-          <p class="activity-sub">บันทึกทุกการเพิ่มงาน อัปเดตโน้ต และเปลี่ยนสถานะของทีม</p>
-          <div class="activity-feed" id="activityFeed">
-            <!-- ประวัติจะแสดงที่นี่แบบ Real-time -->
-          </div>
-        </aside>
-      </div>
-    </div>
-
-    <!-- ==========================================
-         TAB 2: ปฏิทิน (Google Calendar Style) & Planner
-         ========================================== -->
-    <div id="tab-calendar" class="tab-panel hidden">
-      <div class="gcal-wrapper">
-        <!-- ฝั่งซ้าย: ตารางปฏิทิน 7 คอลัมน์เท่ากันเป๊ะ -->
-        <div class="white-card gcal-main">
-          <div class="gcal-toolbar">
-            <div class="gcal-left-tools">
-              <button class="btn-today-gcal" id="calJumpToday">วันนี้</button>
-              <div class="gcal-arrows">
-                <button class="gcal-icon-btn" id="calPrevMonth" title="เดือนก่อนหน้า">❮</button>
-                <button class="gcal-icon-btn" id="calNextMonth" title="เดือนถัดไป">❯</button>
+              <div class="gcal-weekdays">
+                <div class="is-sun">อา.</div>
+                <div>จ.</div>
+                <div>อ.</div>
+                <div>พ.</div>
+                <div>พฤ.</div>
+                <div>ศ.</div>
+                <div>ส.</div>
               </div>
-              <h3 class="gcal-month-title" id="gcalMonthTitle">ธันวาคม 2569</h3>
+              <div class="gcal-grid" id="calDaysGrid"></div>
             </div>
-            <div class="gcal-right-tools">
-              <select id="calMonthSelect" class="gcal-select"></select>
-              <select id="calYearSelect" class="gcal-select"></select>
+
+            <div class="card gcal-agenda">
+              <div class="card-head-sm">
+                <h3>กำหนดการทั้งหมด</h3>
+              </div>
+              <div id="plannerList" class="agenda-list"></div>
             </div>
           </div>
+        </section>
 
-          <div class="gcal-hint">💡 คลิกที่ช่องวันที่ใดก็ได้บนปฏิทินเพื่อเพิ่มนัดหมาย หรือคลิกที่แถบสีเพื่อดูรายละเอียด</div>
-
-          <div class="gcal-weekdays">
-            <div class="sun">อาทิตย์</div>
-            <div>จันทร์</div>
-            <div>อังคาร</div>
-            <div>พุธ</div>
-            <div>พฤหัสบดี</div>
-            <div>ศุกร์</div>
-            <div>เสาร์</div>
+        <!-- ==========================================
+             VIEW 3: ประกาศ & กติกา
+             ========================================== -->
+        <section id="view-notices" class="view-panel hidden">
+          <div class="section-toolbar">
+            <div>
+              <h2>ประกาศ & เตือนเงื่อนไขโครงการ</h2>
+              <p class="muted">รวมกติกาหลักของ CU Startup Thailand League 2027 และประกาศภายในทีม</p>
+            </div>
+            <button class="btn btn-primary" id="btnOpenNoticeModal">
+              <i data-lucide="plus"></i>
+              <span>เขียนประกาศใหม่</span>
+            </button>
           </div>
+          <div class="notice-grid" id="announceCardsGrid"></div>
+        </section>
 
-          <div class="gcal-grid" id="calDaysGrid"></div>
-        </div>
-
-        <!-- ฝั่งขวา: กำหนดการทั้งหมด (Agenda / Planner) -->
-        <div class="white-card gcal-agenda">
-          <div class="agenda-header">
-            <h3>🗓️ กำหนดการทั้งหมด (Agenda)</h3>
+        <!-- ==========================================
+             VIEW 4: ประวัติการอัปเดต (Activity Log)
+             ========================================== -->
+        <section id="view-activity" class="view-panel hidden">
+          <div class="card">
+            <div class="card-head-sm">
+              <h3>ประวัติความเคลื่อนไหวของทีม</h3>
+              <span class="live-pill">Real-time</span>
+            </div>
+            <div id="activityFeed" class="activity-list"></div>
           </div>
-          <div class="planner-list" id="plannerList"></div>
-        </div>
-      </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 5: ลิงก์ & เอกสาร
+             ========================================== -->
+        <section id="view-links" class="view-panel hidden">
+          <div class="section-toolbar">
+            <div>
+              <h2>ลิงก์ & เอกสารสำคัญ</h2>
+              <p class="muted">รวมช่องทางติดต่อโครงการ ไฟล์ Drive และ Pitch Deck ของทีม</p>
+            </div>
+            <button class="btn btn-primary" id="btnOpenLinkModal">
+              <i data-lucide="plus"></i>
+              <span>เพิ่มลิงก์ใหม่</span>
+            </button>
+          </div>
+          <div class="links-grid" id="linkGrid"></div>
+        </section>
+      </main>
     </div>
-
-    <!-- ==========================================
-         TAB 3: ลิงก์ & เอกสาร
-         ========================================== -->
-    <div id="tab-links" class="tab-panel hidden">
-      <div class="white-card">
-        <div class="section-head" style="margin-bottom: 1rem;">
-          <h3>🔗 คลังลิงก์ & เอกสารสำคัญของทีม</h3>
-          <button class="btn btn-primary btn-sm" id="btnToggleLinkForm">+ เพิ่มลิงก์ใหม่</button>
-        </div>
-
-        <form id="linkForm" class="edit-drawer hidden" style="margin-bottom: 1rem;">
-          <div class="grid-2">
-            <input type="text" id="inputLinkLabel" placeholder="ชื่อลิงก์ (เช่น Google Drive ทีม, Pitch Deck)" required />
-            <input type="url" id="inputLinkUrl" placeholder="https://..." required />
-          </div>
-          <div class="drawer-actions">
-            <button type="button" class="btn btn-light" id="btnCancelLink">ยกเลิก</button>
-            <button type="submit" class="btn btn-primary">บันทึกลิงก์</button>
-          </div>
-        </form>
-
-        <div class="links-grid" id="linkGrid"></div>
-      </div>
-    </div>
-  </main>
+  </div>
 
   <!-- ==========================================
-       MODAL 1: สร้างนัดหมายสไตล์ Google Calendar (เด้งเมื่อคลิกวันที่)
+       MODALS (ซ่อนไว้ เรียกใช้เมื่อกดปุ่ม)
        ========================================== -->
-  <div id="eventModal" class="modal-backdrop hidden">
+
+  <!-- Modal 1: แก้ไขข้อมูลทีม & Pitch -->
+  <div id="teamModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="modal-header">
-        <h3>📅 เพิ่มนัดหมาย / กำหนดการ</h3>
-        <button class="modal-close" id="closeEventModal">✕</button>
+      <div class="modal-head">
+        <h3>ข้อมูลทีม & Elevator Pitch</h3>
+        <button class="icon-btn" data-close="teamModal"><i data-lucide="x"></i></button>
       </div>
-      <form id="eventForm" class="modal-body">
-        <label class="field-label">หัวข้อกิจกรรม / นัดประชุม</label>
-        <input type="text" id="inputEventTitle" placeholder="เช่น ประชุมซ้อม Pitch รอบแรก" required />
-
-        <div class="grid-2">
-          <div>
-            <label class="field-label">วันที่เริ่มต้น</label>
-            <input type="date" id="inputEventDate" required />
-          </div>
-          <div>
-            <label class="field-label">วันที่สิ้นสุด (ถ้าวันเดียวให้ใส่เหมือนกัน)</label>
-            <input type="date" id="inputEventEndDate" required />
-          </div>
+      <form id="teamForm" class="modal-form">
+        <div class="field">
+          <label>ชื่อทีม</label>
+          <input type="text" id="inputTeamName" placeholder="เช่น Team Phoenix" required />
         </div>
+        <div class="field">
+          <label>ชื่อโปรเจกต์ / Startup</label>
+          <input type="text" id="inputProjectName" placeholder="เช่น แพลตฟอร์มสุขภาพ..." required />
+        </div>
+        <div class="field">
+          <label>คำโปรยสั้นๆ (Elevator Pitch)</label>
+          <textarea id="inputPitch" rows="3" placeholder="สรุปปัญหาและทางออกของโปรเจกต์ 1–2 ประโยค..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="teamModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
+  <!-- Modal 2: เพิ่มงานใหม่ -->
+  <div id="taskModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>เพิ่มงานใหม่</h3>
+        <button class="icon-btn" data-close="taskModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="taskForm" class="modal-form">
+        <div class="field">
+          <label>ชื่องาน</label>
+          <input type="text" id="inputTaskTitle" placeholder="เช่น ทำสไลด์ Pitch Deck รอบคัดเลือก" required />
+        </div>
         <div class="grid-2">
-          <div>
-            <label class="field-label">ช่วงเวลา</label>
-            <input type="text" id="inputEventTime" placeholder="เช่น 20:00 - 21:30 น. หรือ ทั้งวัน" value="20:00 - 21:00 น." />
+          <div class="field">
+            <label>ผู้รับผิดชอบ</label>
+            <input type="text" id="inputTaskAssignee" placeholder="เช่น เป้อ" required />
           </div>
-          <div>
-            <label class="field-label">ป้ายสีหมวดหมู่</label>
-            <select id="inputEventColor">
-              <option value="purple">🟣 ประชุมทีม / ทำงานร่วมกัน</option>
-              <option value="pink">🔴 เดดไลน์สำคัญ (Deadline)</option>
-              <option value="blue">🔵 Workshop / Mentoring</option>
-              <option value="green">🟢 นัดซ้อม Pitch / ตรวจงาน</option>
+          <div class="field">
+            <label>รอบการแข่ง</label>
+            <select id="inputTaskPhase">
+              <option value="Qualifying (20 ธ.ค.)">Qualifying (20 ธ.ค.)</option>
+              <option value="Workshop 1–3">Workshop 1–3</option>
+              <option value="Semi-final (7 ก.พ.)">Semi-final (7 ก.พ.)</option>
+              <option value="Mentoring Session">Mentoring Session</option>
+              <option value="Final Pitch (28 มี.ค.)">Final Pitch (28 มี.ค.)</option>
             </select>
           </div>
         </div>
-
-        <label class="field-label">รายละเอียด / ลิงก์ประชุม / สถานที่</label>
-        <textarea id="inputEventNote" rows="2" placeholder="เช่น ลิงก์ Google Meet หรือสิ่งที่ต้องเตรียมเข้าประชุม..."></textarea>
-
-        <div class="drawer-actions">
-          <button type="button" class="btn btn-light" id="cancelEventModal">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">💾 บันทึกลงปฏิทิน</button>
+        <div class="field">
+          <label>สถานะเริ่มต้น</label>
+          <select id="inputTaskStatus">
+            <option value="todo">ยังไม่เริ่ม</option>
+            <option value="doing">กำลังทำ</option>
+            <option value="done">เสร็จแล้ว</option>
+          </select>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="taskModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">สร้างงาน</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==========================================
-       MODAL 2: ดูรายละเอียดนัดหมาย (เด้งเมื่อคลิกแถบสีบนปฏิทิน)
-       ========================================== -->
+  <!-- Modal 3: รายละเอียดงาน & บันทึกความคืบหน้า -->
+  <div id="taskDetailModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <div>
+          <span class="phase-tag" id="tdPhase">Qualifying</span>
+          <h3 id="tdTitle" style="margin-top:0.25rem;">ชื่องาน</h3>
+        </div>
+        <button class="icon-btn" data-close="taskDetailModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body-pad">
+        <div class="td-meta-row">
+          <span>ผู้รับผิดชอบ: <strong id="tdAssignee">-</strong></span>
+          <select id="tdStatusSelect" class="select-sm" style="width:auto;">
+            <option value="todo">ยังไม่เริ่ม</option>
+            <option value="doing">กำลังทำ</option>
+            <option value="done">เสร็จแล้ว</option>
+          </select>
+        </div>
+
+        <div class="td-updates-section">
+          <h4>ประวัติความคืบหน้า</h4>
+          <div id="tdUpdatesList" class="td-updates-list"></div>
+        </div>
+
+        <form id="progressForm" class="progress-inline-form">
+          <div class="grid-2">
+            <input type="text" id="inputUpdaterName" placeholder="ชื่อผู้อัปเดต" required />
+            <input type="text" id="inputProgressNote" placeholder="พิมพ์โน้ตอัปเดตความคืบหน้า..." required />
+          </div>
+          <div class="modal-foot" style="padding:0;border:none;margin-top:0.5rem;">
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btnDeleteTask" style="margin-right:auto;">ลบงานนี้</button>
+            <button type="submit" class="btn btn-primary btn-sm">บันทึกอัปเดต</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: เขียนประกาศใหม่ -->
+  <div id="noticeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>เขียนประกาศใหม่</h3>
+        <button class="icon-btn" data-close="noticeModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="announceForm" class="modal-form">
+        <div class="field">
+          <label>หมวดหมู่</label>
+          <select id="inputAnnounceCategory">
+            <option value="DEADLINE">เดดไลน์ด่วน</option>
+            <option value="RULE">เงื่อนไข / กติกา</option>
+            <option value="MEETING">นัดประชุม / อัปเดต</option>
+            <option value="NOTICE">ประกาศทั่วไป</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>หัวข้อประกาศ</label>
+          <input type="text" id="inputAnnounceTitle" placeholder="เช่น อย่าลืมส่ง Submission Form" required />
+        </div>
+        <div class="field">
+          <label>รายละเอียด</label>
+          <textarea id="inputAnnounceText" rows="3" placeholder="รายละเอียดที่ต้องการแจ้งเตือนเพื่อนในทีม..." required></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="noticeModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">โพสต์ประกาศ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: เพิ่มลิงก์เอกสาร -->
+  <div id="linkModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>เพิ่มลิงก์เอกสาร</h3>
+        <button class="icon-btn" data-close="linkModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="linkForm" class="modal-form">
+        <div class="field">
+          <label>ชื่อเอกสาร / ลิงก์</label>
+          <input type="text" id="inputLinkLabel" placeholder="เช่น Google Drive ทีม, Pitch Deck" required />
+        </div>
+        <div class="field">
+          <label>URL ปลายทาง</label>
+          <input type="url" id="inputLinkUrl" placeholder="https://..." required />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="linkModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกลิงก์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: เพิ่มนัดหมายปฏิทิน -->
+  <div id="eventModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>เพิ่มนัดหมาย</h3>
+        <button class="icon-btn" data-close="eventModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="eventForm" class="modal-form">
+        <div class="field">
+          <label>หัวข้อกิจกรรม</label>
+          <input type="text" id="inputEventTitle" placeholder="เช่น ประชุมซ้อม Pitch รอบแรก" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>วันที่เริ่มต้น</label>
+            <input type="date" id="inputEventDate" required />
+          </div>
+          <div class="field">
+            <label>วันที่สิ้นสุด</label>
+            <input type="date" id="inputEventEndDate" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>เวลา</label>
+            <input type="text" id="inputEventTime" placeholder="เช่น 20:00 - 21:00 น." value="20:00 - 21:00 น." />
+          </div>
+          <div class="field">
+            <label>ป้ายสี</label>
+            <select id="inputEventColor">
+              <option value="neutral">สีดำ/เทา (ประชุมทีม)</option>
+              <option value="rose">สีแดง/ชมพู (เดดไลน์สำคัญ)</option>
+              <option value="blue">สีฟ้า (Workshop / Mentoring)</option>
+              <option value="emerald">สีเขียว (ซ้อม Pitch / ตรวจงาน)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>รายละเอียดเพิ่มเติม</label>
+          <textarea id="inputEventNote" rows="2" placeholder="ลิงก์ประชุม หรือสิ่งที่ต้องเตรียม..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="eventModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกลงปฏิทิน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: ดูรายละเอียดนัดหมาย -->
   <div id="eventDetailModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="modal-header">
-        <span class="detail-color-pill" id="detailColorBadge">กำหนดการ</span>
-        <button class="modal-close" id="closeDetailModal">✕</button>
+      <div class="modal-head">
+        <span class="phase-tag" id="detailColorBadge">กำหนดการ</span>
+        <button class="icon-btn" data-close="eventDetailModal"><i data-lucide="x"></i></button>
       </div>
-      <div class="modal-body">
-        <h3 id="detailTitle" style="font-size:1.2rem;margin-bottom:0.35rem;">ชื่อกิจกรรม</h3>
-        <p id="detailDateTime" style="color:#475569;font-size:0.9rem;margin-bottom:0.75rem;">วันที่และเวลา</p>
+      <div class="modal-body-pad">
+        <h3 id="detailTitle" style="font-size:1.15rem;margin-bottom:0.35rem;">ชื่อกิจกรรม</h3>
+        <p id="detailDateTime" class="muted" style="margin-bottom:0.85rem;">วันที่และเวลา</p>
         <div class="detail-note-box" id="detailNote">รายละเอียด</div>
-        <div class="drawer-actions" style="margin-top:1rem;">
-          <button type="button" class="btn btn-danger-soft hidden" id="btnDeleteEvent">🗑️ ลบกำหนดการนี้</button>
-          <button type="button" class="btn btn-primary" id="okDetailModal">ปิดหน้าต่าง</button>
+        <div class="modal-foot" style="padding:0;border:none;margin-top:1.15rem;">
+          <button type="button" class="btn btn-danger-ghost btn-sm hidden" id="btnDeleteEvent" style="margin-right:auto;">ลบกำหนดการนี้</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close="eventDetailModal">ปิด</button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- ==========================================
-       MODAL 3: อัปเดตความคืบหน้าของงานย่อย
-       ========================================== -->
-  <div id="progressModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>📝 อัปเดตความคืบหน้างาน</h3>
-        <button class="modal-close" id="closeProgressModal">✕</button>
-      </div>
-      <form id="progressForm" class="modal-body">
-        <p id="progressTaskName" style="font-weight:600;color:var(--cu-purple);"></p>
-        <label class="field-label">ชื่อผู้อัปเดต</label>
-        <input type="text" id="inputUpdaterName" placeholder="เช่น เป้อ" required />
-
-        <label class="field-label">รายละเอียดที่ทำไปแล้ว / สิ่งที่อัปเดต</label>
-        <textarea id="inputProgressNote" rows="3" placeholder="เช่น ร่างโครงสร้างสไลด์เสร็จแล้ว 6 หน้า เหลือใส่ตัวเลขตลาด..." required></textarea>
-
-        <div class="drawer-actions">
-          <button type="button" class="btn btn-light" id="cancelProgressModal">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">💾 บันทึกความคืบหน้า</button>
-        </div>
-      </form>
     </div>
   </div>
 
